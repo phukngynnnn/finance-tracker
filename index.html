@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Finance Tracker</title>
+
+  <!-- PWA & Home Screen App Icon Settings -->
+  <meta name="theme-color" content="#03045e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finance Tracker">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #03045e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #03045e 0%, #023e8a 45%, #0077b6 100%);
+      color: #caf0f8;
+      z-index: 10;
+      transition: opacity 0.28s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    #splash img {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    #splash .title { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px; }
+    #splash .sub { font-size: 13px; color: #90e0ef; }
+
+    #setupBox {
+      display: none;
+      max-width: 420px;
+      margin: 24px;
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(144, 224, 239, 0.35);
+      text-align: center;
+      color: #ffffff;
+      line-height: 1.5;
+    }
+    #setupBox code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(3, 4, 94, 0.65);
+      color: #48cae4;
+      font-size: 12px;
+    }
+
+    #appFrame {
+      width: 100%;
+      height: 100dvh;
+      border: none;
+      display: block;
+      background: #f3f9fc;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icon-192.png" alt="Finance Tracker">
+    <div class="title">Finance Tracker</div>
+    <div id="splashSub" class="sub">Loading your financial dashboard...</div>
+    <div id="setupBox">
+      <strong>Chưa dán đường dẫn Web App (/exec)</strong><br>
+      Hãy mở tệp <code>index.html</code> và thay dòng <code>DAN_LINK_EXEC_CUA_BAN_VAO_DAY</code> bằng link <code>https://script.google.com/macros/s/.../exec</code> của bạn rồi tải lại lên host.
+    </div>
+  </div>
+
+  <iframe id="appFrame" allow="clipboard-read; clipboard-write" allowfullscreen></iframe>
+
+  <script>
+    // ============================================================
+    // BƯỚC DUY NHẤT CẦN SỬA: Dán đường dẫn /exec của bạn vào dưới đây
+    // Ví dụ: 'https://script.google.com/macros/s/AKfycb.../exec'
+    // ============================================================
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxd3GsNQIb-BY3AOgNCL8V6hM-ldI2017ii8o4FqffFVjnWulQ4TKUcP29DfLx5fjx_/exec';
+
+    const frame = document.getElementById('appFrame');
+    const splash = document.getElementById('splash');
+
+    if (!WEB_APP_URL || WEB_APP_URL.indexOf('script.google.com') === -1) {
+      document.getElementById('splashSub').style.display = 'none';
+      document.getElementById('setupBox').style.display = 'block';
+    } else {
+      frame.src = WEB_APP_URL;
+      frame.addEventListener('load', () => {
+        setTimeout(() => splash.classList.add('hide'), 200);
+      });
+      // Dự phòng tự ẩn màn hình chờ sau 4 giây
+      setTimeout(() => splash.classList.add('hide'), 4000);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
